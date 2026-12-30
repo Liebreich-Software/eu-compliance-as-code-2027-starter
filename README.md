@@ -1,9 +1,9 @@
 # EU Compliance-as-Code 2027 — Enterprise GitHub Template
 
-[![EU Compliance-as-Code 2027 — Full 8-Regulation Live Suite](https://github.com/Liebreich-Software/eu-compliance-as-code-2027-starter/actions/workflows/eu-compliance-2027-suite.yml/badge.svg)](https://github.com/Liebreich-Software/eu-compliance-as-code-2027-starter/actions/workflows/eu-compliance-2027-suite.yml)
+[![EU Compliance-as-Code 2027 — Full 9-Regulation Live Suite](https://github.com/Liebreich-Software/eu-compliance-as-code-2027-starter/actions/workflows/eu-compliance-2027-suite.yml/badge.svg)](https://github.com/Liebreich-Software/eu-compliance-as-code-2027-starter/actions/workflows/eu-compliance-2027-suite.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-> **1-Click GitHub Template Repository (`Use this template`) running ALL `8` live, zero-egress `Liebreich-Software` EU `2026/2027` Compliance GitHub Actions end-to-end in a single verifiable workflow.**
+> **1-Click GitHub Template Repository (`Use this template`) running ALL `9` live, zero-egress `Liebreich-Software` EU `2026/2027` Compliance GitHub Actions end-to-end in a single verifiable workflow.**
 > Zero runtime cloud calls · Zero payroll/CVE/invoice egress · Deterministic JSON, SARIF 2.1.0, OASIS CSAF 2.0 VEX, XML, OWASP CWE-1236 CSV & SHA-256 evidence digests.
 
 - **Developer Integration Hub (CI/CD, MCP, SDKs, Appliances):** [liebreichsoftware.com/integrations.html](https://liebreichsoftware.com/integrations.html)
@@ -12,7 +12,7 @@
 
 ---
 
-## All 8 Live Verified EU `2026/2027` Compliance Actions in This Template
+## All 9 Live Verified EU `2026/2027` Compliance Actions in This Template
 
 | # | EU / DE Regulation & Deadline | Published GitHub Action (`uses:`) | Sample Fixture | Interactive Zero-Egress Tool |
 |---:|---|---|---|---|
@@ -24,6 +24,7 @@
 | 6 | **EU CRA Art. 14 Reporting** (`24h/72h/14d/1M` · ENISA & CSAF 2.0 VEX) | [`Liebreich-Software/eu-cra-art14-csaf-action@v1`](https://github.com/Liebreich-Software/eu-cra-art14-csaf-action) | `examples/cra-art14/` | [CRA Art. 14 ENISA Generator](https://liebreichsoftware.com/tools/eu-cra-art14-enisa-report/) |
 | 7 | **EU Battery Passport 2027** (`Reg. 2023/1542` Annex XIII · `18.02.2027`) | [`Liebreich-Software/eu-battery-passport-ci-action@v1`](https://github.com/Liebreich-Software/eu-battery-passport-ci-action) | `examples/battery-passport/` | [EU Battery Passport Generator](https://liebreichsoftware.com/tools/eu-battery-passport-generator/) |
 | 8 | **NIS2 / § 32 BSIG Drills** (`NIS2UmsuCG 06.12.2025` · `24h/72h/1M`) | [`Liebreich-Software/nis2-bsig32-drill-action@v1`](https://github.com/Liebreich-Software/nis2-bsig32-drill-action) | `examples/nis2-bsig32-drill/` | [§ 32 BSIG Generator](https://liebreichsoftware.com/de/nis2-24h-bsi-meldung-generator/) · [§ 38 Audio-Schulung](https://liebreichsoftware.com/de/nis2-geschaeftsleiter-schulung-nachweis/) |
+| 9 | **Incoming E-Rechnung & IBAN-Fraud Firewall** (`01.01.2027` · UBL 2.1 + CII D16B · ISO 13616 Mod-97) | [`Liebreich-Software/kreditoren-gate-cli@v1`](https://github.com/Liebreich-Software/kreditoren-gate-cli) | `examples/kreditoren-gate/` | [Kreditoren-Gate](https://liebreichsoftware.com/de/kreditoren-gate/) · [ZUGFeRD-Brücke](https://liebreichsoftware.com/de/zugferd-bruecke/) |
 
 ---
 

@@ -1,4 +1,4 @@
-name: EU Compliance-as-Code 2027 — Full 8-Regulation Live Suite
+name: EU Compliance-as-Code 2027 — Full 9-Regulation Live Suite
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   xrechnung-en16931:
-    name: "1/8 · E-Rechnung 2027 (XRechnung 3.0 / EN 16931)"
+    name: "1/9 · E-Rechnung 2027 (XRechnung 3.0 / EN 16931)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +33,7 @@ jobs:
           test -f out-xrechnung/report.json
 
   cra-vault-sbom:
-    name: "2/8 · EU CRA SBOM / KEV & Annex VII Retention"
+    name: "2/9 · EU CRA SBOM / KEV & Annex VII Retention"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,7 @@ jobs:
           test -f out-cra-sbom/cra-vault.json
 
   bfsg-wcag22:
-    name: "3/8 · BFSG / EU Accessibility Act (WCAG 2.2 AA)"
+    name: "3/9 · BFSG / EU Accessibility Act (WCAG 2.2 AA)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,7 +72,7 @@ jobs:
           test -f out-bfsg/bfsg.json
 
   eu-pay-transparency:
-    name: "4/8 · EU Pay Transparency 2023/970 (Art. 9 & Art. 10 < 5%)"
+    name: "4/9 · EU Pay Transparency 2023/970 (Art. 9 & Art. 10 < 5%)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -93,7 +93,7 @@ jobs:
           ! grep -qE "PASS-[0-9]{3}" out-paygap/eu-pay-transparency-report.json out-paygap/eu-pay-transparency-report.csv
 
   eu-cbam-preflight:
-    name: "5/8 · EU CBAM Definitive Regime (Reg. 2023/956 & 50t Omnibus)"
+    name: "5/9 · EU CBAM Definitive Regime (Reg. 2023/956 & 50t Omnibus)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -117,7 +117,7 @@ jobs:
           test -f out-cbam/cbam-summary.xml
 
   eu-cra-art14-csaf:
-    name: "6/8 · EU CRA Art. 14 ENISA SRP & OASIS CSAF 2.0 VEX"
+    name: "6/9 · EU CRA Art. 14 ENISA SRP & OASIS CSAF 2.0 VEX"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -139,7 +139,7 @@ jobs:
           test -f out-cra14/enisa-srp.json
 
   eu-battery-passport:
-    name: "7/8 · EU Battery Passport 2027 (Annex XIII & Art. 8)"
+    name: "7/9 · EU Battery Passport 2027 (Annex XIII & Art. 8)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -159,7 +159,7 @@ jobs:
           test -f out-battery/battery-passports.csv
 
   nis2-bsig32-drill:
-    name: "8/8 · NIS2 / § 32 BSIG Incident Tabletop-Drill & BSI Clock"
+    name: "8/9 · NIS2 / § 32 BSIG Incident Tabletop-Drill & BSI Clock"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -179,3 +179,26 @@ jobs:
           echo "${{ steps.bsig32.outputs.sha256-digest }}" | grep -qE '^[0-9a-f]{64}$'
           test -f out-bsig32/bsi-portal-report.json
           test -f out-bsig32/bsig32-drill-protocol.csv
+
+  kreditoren-gate-iban-firewall:
+    name: "9/9 · Incoming E-Rechnung & IBAN-Fraud Firewall (Kreditoren-Gate 2027)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit incoming UBL 2.1 + CII D16B invoices & vendor IBAN allowlist
+        id: kg
+        uses: Liebreich-Software/kreditoren-gate-cli@v1
+        with:
+          input-path: "examples/kreditoren-gate/clean"
+          vendors-file: "examples/kreditoren-gate/known-vendors.json"
+          output-dir: "out-kreditoren-gate"
+          fail-on-error: "true"
+      - name: Verify Kreditoren-Gate ledger, DATEV CSV & zero fraud alerts
+        run: |
+          test "${{ steps.kg.outputs.status }}" = "PASS"
+          test "${{ steps.kg.outputs.files-checked }}" = "2"
+          test "${{ steps.kg.outputs.passed-count }}" = "2"
+          test "${{ steps.kg.outputs.fraud-alerts-count }}" = "0"
+          echo "${{ steps.kg.outputs.ledger-sha256 }}" | grep -qE '^[0-9a-f]{64}$'
+          test -f out-kreditoren-gate/kreditoren-audit-ledger.json
+          test -f out-kreditoren-gate/kreditoren-datev-export.csv

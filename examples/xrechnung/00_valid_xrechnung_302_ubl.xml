@@ -9,7 +9,7 @@
   <cbc:DueDate>2027-01-14</cbc:DueDate>
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
   <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
-  <cbc:BuyerReference>991-12345-67</cbc:BuyerReference>
+  <cbc:BuyerReference>991-12345-73</cbc:BuyerReference>
   <cac:AccountingSupplierParty>
     <cac:Party>
       <cbc:EndpointID schemeID="EM">rechnung@muster-lieferant.example</cbc:EndpointID>

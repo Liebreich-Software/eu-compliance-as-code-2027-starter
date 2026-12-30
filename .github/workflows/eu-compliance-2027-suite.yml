@@ -1,0 +1,181 @@
+name: EU Compliance-as-Code 2027 — Full 8-Regulation Live Suite
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xrechnung-en16931:
+    name: "1/8 · E-Rechnung 2027 (XRechnung 3.0 / EN 16931)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate XRechnung 3.0 UBL invoice (Zero-Egress)
+        id: xr
+        uses: Liebreich-Software/xrechnung-en16931-action@v1.2.6
+        with:
+          files: "examples/xrechnung/*.xml"
+          profile: "auto"
+          fail-on-error: "true"
+          sarif-path: "out-xrechnung/report.sarif"
+          report-path: "out-xrechnung/report.json"
+      - name: Verify E-Rechnung outputs
+        run: |
+          test "${{ steps.xr.outputs.valid }}" = "true"
+          test "${{ steps.xr.outputs.error-count }}" = "0"
+          test -f out-xrechnung/report.sarif
+          test -f out-xrechnung/report.json
+
+  cra-vault-sbom:
+    name: "2/8 · EU CRA SBOM / KEV & Annex VII Retention"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan SBOM / Lockfile for CISA KEV & CRA Annex VII readiness
+        id: cra_sbom
+        uses: Liebreich-Software/cra-vault-action@v1
+        with:
+          path: "examples/cra-sbom"
+          fail-on: "kev"
+          sarif-path: "out-cra-sbom/cra-vault.sarif"
+          report-path: "out-cra-sbom/cra-vault.json"
+      - name: Verify CRA SBOM outputs
+        run: |
+          test "${{ steps.cra_sbom.outputs.kev_matches }}" = "0"
+          test -f out-cra-sbom/cra-vault.sarif
+          test -f out-cra-sbom/cra-vault.json
+
+  bfsg-wcag22:
+    name: "3/8 · BFSG / EU Accessibility Act (WCAG 2.2 AA)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit storefront template against 22 WCAG 2.2 AA / BFSG rules
+        id: bfsg
+        uses: Liebreich-Software/bfsg-wcag22-ci-action@v1
+        with:
+          path: "examples/bfsg-shop"
+          fail-on: "error"
+          sarif-path: "out-bfsg/bfsg.sarif"
+          report-path: "out-bfsg/bfsg.json"
+      - name: Verify BFSG outputs
+        run: |
+          test "${{ steps.bfsg.outputs.status }}" = "pass"
+          test "${{ steps.bfsg.outputs.error_count }}" = "0"
+          test -f out-bfsg/bfsg.sarif
+          test -f out-bfsg/bfsg.json
+
+  eu-pay-transparency:
+    name: "4/8 · EU Pay Transparency 2023/970 (Art. 9 & Art. 10 < 5%)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run zero-PII integer-cent gender pay gap audit
+        id: paygap
+        uses: Liebreich-Software/eu-pay-transparency-audit-action@v1
+        with:
+          input-file: "examples/pay-transparency/clean_passing_24.csv"
+          output-dir: "out-paygap"
+          fail-on-art10-trigger: "true"
+          locale: "en"
+      - name: Verify Pay Transparency outputs & zero PII
+        run: |
+          test "${{ steps.paygap.outputs.art10-triggered }}" = "false"
+          test "${{ steps.paygap.outputs.triggered-categories }}" = "0"
+          test -f out-paygap/eu-pay-transparency-report.json
+          test -f out-paygap/eu-pay-transparency-report.csv
+          ! grep -qE "PASS-[0-9]{3}" out-paygap/eu-pay-transparency-report.json out-paygap/eu-pay-transparency-report.csv
+
+  eu-cbam-preflight:
+    name: "5/8 · EU CBAM Definitive Regime (Reg. 2023/956 & 50t Omnibus)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate customs/BOM imports & verified supplier SEE
+        id: cbam
+        uses: Liebreich-Software/eu-cbam-preflight-action@v1
+        with:
+          input-file: "examples/cbam-bom/verified_industrial_pass.csv"
+          reporting-year: "2026"
+          ets-price-eur: "80"
+          exposure-mode: "phase_in"
+          output-dir: "out-cbam"
+          fail-on-unverified: "true"
+      - name: Verify CBAM outputs
+        run: |
+          test "${{ steps.cbam.outputs.cbam-triggered }}" = "true"
+          test "${{ steps.cbam.outputs.missing-verified-lines }}" = "0"
+          test "${{ steps.cbam.outputs.validation-errors }}" = "0"
+          test -f out-cbam/cbam-report.json
+          test -f out-cbam/cbam-report.csv
+          test -f out-cbam/cbam-summary.xml
+
+  eu-cra-art14-csaf:
+    name: "6/8 · EU CRA Art. 14 ENISA SRP & OASIS CSAF 2.0 VEX"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PSIRT clocks & emit OASIS CSAF 2.0 VEX + ENISA SRP
+        id: cra14
+        uses: Liebreich-Software/eu-cra-art14-csaf-action@v1
+        with:
+          input-file: "examples/cra-art14/valid_psirt_vuln_advisory.json"
+          output-dir: "out-cra14"
+          now-utc: "2026-12-30T04:00:00Z"
+          fail-on-overdue: "true"
+          fail-on-incomplete: "true"
+      - name: Verify CSAF 2.0 VEX & SHA-256 outputs
+        run: |
+          test "${{ steps.cra14.outputs.valid }}" = "true"
+          test "${{ steps.cra14.outputs.completeness-pct }}" = "100"
+          echo "${{ steps.cra14.outputs.sha256-digest }}" | grep -qE '^[0-9a-f]{64}$'
+          test -f out-cra14/csaf-2.0-vex.json
+          test -f out-cra14/enisa-srp.json
+
+  eu-battery-passport:
+    name: "7/8 · EU Battery Passport 2027 (Annex XIII & Art. 8)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate LMT/EV/Industrial >2 kWh passports & GS1 GTIN-14
+        id: battery
+        uses: Liebreich-Software/eu-battery-passport-ci-action@v1
+        with:
+          input-file: "examples/battery-passport/compliant_lmt_ev_manifest.json"
+          output-dir: "out-battery"
+          require-art8-2031: "true"
+      - name: Verify Battery Passport outputs
+        run: |
+          test "${{ steps.battery.outputs.all-compliant }}" = "true"
+          test "${{ steps.battery.outputs.compliant-skus }}" = "3"
+          echo "${{ steps.battery.outputs.manifest-sha256 }}" | grep -qE '^[0-9a-f]{64}$'
+          test -f out-battery/validated-passports.json
+          test -f out-battery/battery-passports.csv
+
+  nis2-bsig32-drill:
+    name: "8/8 · NIS2 / § 32 BSIG Incident Tabletop-Drill & BSI Clock"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run § 32 BSIG 24h/72h/1-Month incident drill gate
+        id: bsig32
+        uses: Liebreich-Software/nis2-bsig32-drill-action@v1
+        with:
+          input-file: "examples/nis2-bsig32-drill/ransomware_drill_pass.json"
+          output-dir: "out-bsig32"
+          now-utc: "2026-12-30T04:00:00Z"
+          fail-on-overdue: "true"
+          fail-on-incomplete: "true"
+      - name: Verify § 32 BSIG drill outputs
+        run: |
+          test "${{ steps.bsig32.outputs.valid }}" = "true"
+          test "${{ steps.bsig32.outputs.completeness-pct }}" = "100"
+          echo "${{ steps.bsig32.outputs.sha256-digest }}" | grep -qE '^[0-9a-f]{64}$'
+          test -f out-bsig32/bsi-portal-report.json
+          test -f out-bsig32/bsig32-drill-protocol.csv

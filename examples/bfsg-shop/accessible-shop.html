@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muster-Shop — Barrierefreier B2C &amp; B2B Online-Shop</title>
+  <style>
+    a:focus-visible, button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Hauptinhalt springen</a>
+  <header>
+    <nav aria-label="Hauptnavigation">
+      <a href="/produkte">Alle Produkte ansehen</a>
+      <a href="/warenkorb" aria-label="Warenkorb öffnen">Warenkorb (0)</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1>Barrierefreier Online-Shop nach BFSG &amp; WCAG 2.2 AA</h1>
+    <h2>Produktübersicht</h2>
+    <img src="/product.jpg" alt="Mechanische Tastatur in Silber, Seitenansicht">
+    <img src="/divider.svg" alt="">
+    <svg role="img" aria-label="Prüfsiegel WCAG 2.2 AA" viewBox="0 0 24 24">
+      <title>Prüfsiegel WCAG 2.2 AA</title>
+      <circle cx="12" cy="12" r="10"/>
+    </svg>
+    <iframe src="https://example.com/map" title="Filialstandort auf der Karte"></iframe>
+    <video src="/promo.mp4" controls muted></video>
+
+    <form>
+      <label for="customer-email">E-Mail-Adresse</label>
+      <input id="customer-email" type="email" autocomplete="email">
+
+      <label for="customer-pw">Passwort</label>
+      <input id="customer-pw" type="password" autocomplete="current-password">
+
+      <button type="submit">Jetzt anmelden</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Artikel</th>
+          <th scope="col">Endpreis (§ 19 UStG)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SKU-100</td>
+          <td>49,00 €</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <footer>
+    <a href="/impressum/">Impressum</a>
+    <a href="/barrierefreiheit/">Erklärung zur Barrierefreiheit (BFSG)</a>
+  </footer>
+</body>
+</html>

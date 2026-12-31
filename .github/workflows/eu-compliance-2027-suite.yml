@@ -37,19 +37,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Scan SBOM / Lockfile for CISA KEV & CRA Annex VII readiness
+      - name: Scan SBOM / Lockfile for CISA KEV, secrets & CRA Annex VII readiness
         id: cra_sbom
-        uses: Liebreich-Software/cra-vault-action@v1
+        uses: Liebreich-Software/cra-sbom-guard-action@v1
         with:
           path: "examples/cra-sbom"
-          fail-on: "kev"
-          sarif-path: "out-cra-sbom/cra-vault.sarif"
-          report-path: "out-cra-sbom/cra-vault.json"
+          fail-on: "kev,secret"
+          cyclonedx-path: "out-cra-sbom/cra-sbom.cdx.json"
+          spdx-path: "out-cra-sbom/cra-sbom.spdx.json"
+          sarif-path: "out-cra-sbom/cra-sbom.sarif"
+          report-path: "out-cra-sbom/cra-sbom.json"
       - name: Verify CRA SBOM outputs
         run: |
           test "${{ steps.cra_sbom.outputs.kev_matches }}" = "0"
-          test -f out-cra-sbom/cra-vault.sarif
-          test -f out-cra-sbom/cra-vault.json
+          test "${{ steps.cra_sbom.outputs.secret_leaks }}" = "0"
+          test -f out-cra-sbom/cra-sbom.cdx.json
+          test -f out-cra-sbom/cra-sbom.spdx.json
+          test -f out-cra-sbom/cra-sbom.sarif
+          test -f out-cra-sbom/cra-sbom.json
 
   bfsg-wcag22:
     name: "3/9 · BFSG / EU Accessibility Act (WCAG 2.2 AA)"
